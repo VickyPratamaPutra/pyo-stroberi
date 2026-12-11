@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panduan Petik Stroberi</title>
+
+<h1>Panduan Petik Stroberi</h1>
+<button id="buka">Buka Kamera</button>
+<button id="ambil" disabled>Ambil Foto</button>
+
+<p id="pesan" role="status">Ketuk Buka Kamera untuk mulai.</p>
+<video id="kamera" autoplay playsinline muted hidden
+       style="width: 100%; max-width: 480px"></video>
+<canvas id="foto" hidden
+        style="width: 100%; max-width: 480px"></canvas>
+
+<script>
+  const buka = document.querySelector("#buka");
+  const ambil = document.querySelector("#ambil");
+  const kamera = document.querySelector("#kamera");
+  const foto = document.querySelector("#foto");
+  const pesan = document.querySelector("#pesan");
+  let stream;
+
+  buka.onclick = async () => {
+    buka.disabled = true;
+
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+        audio: false
+      });
+
+      kamera.srcObject = stream;
+      kamera.hidden = false;
+      foto.hidden = true;
+      await kamera.play();
+
+      pesan.textContent = "Arahkan kamera ke satu stroberi.";
+      ambil.disabled = false;
+    } catch {
+      stream?.getTracks().forEach(track => track.stop());
+      kamera.srcObject = null;
+      kamera.hidden = true;
+      buka.disabled = false;
+      pesan.textContent =
+        "Kamera gagal dibuka. Periksa izin kamera dan buka halaman melalui HTTPS.";
+    }
+  };
+
+  ambil.onclick = () => {
+    foto.width = kamera.videoWidth;
+    foto.height = kamera.videoHeight;
+    foto.getContext("2d").drawImage(kamera, 0, 0);
+
+    stream.getTracks().forEach(track => track.stop());
+    kamera.srcObject = null;
+    kamera.hidden = true;
+    foto.hidden = false;
+
+    pesan.textContent =
+      "Mode latihan — Jangan dipetik. Biarkan buah di tanaman.";
+    ambil.disabled = true;
+    buka.disabled = false;
+    buka.textContent = "Foto Buah Lain";
+  };
+</script>
+</html>
